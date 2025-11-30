@@ -1,0 +1,20 @@
+
+<!doctype html><html lang="ar"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>إرسال شبح</title><link rel="stylesheet" href="styles.css"/></head><body>
+<header class="site-header small"><div class="logo-wrap"><img src="assets/logo_text.svg" class="logo-text" alt=""></div><nav class="nav"><a href="index.html">الرئيسية</a><a href="search.html">بحث اللاعب</a><a href="sendghost.html" class="active">إرسال شبح</a></nav></header>
+<main class="container"><div class="card"><h2>إرسال شبح</h2><label>اسم الشبح</label><input id="ghostName" placeholder="مثال: AlliFF_D5M"/><label>Team Code</label><input id="teamCode" placeholder="مثال: 6911205"/><div class="row"><button id="sendBtn" class="btn">إرسال</button><a href="index.html" class="btn outline">رجوع</a></div><div id="result" class="message"></div></div></main><script src="script.js"></script>
+<script>
+(function(){
+  const params=new URLSearchParams(location.search); const pre=params.get('ghost'); if(pre) document.getElementById('ghostName').value=decodeURIComponent(pre);
+  document.getElementById('sendBtn').addEventListener('click', async function(){
+    const g=document.getElementById('ghostName').value.trim(); const team=document.getElementById('teamCode').value.trim(); const resultBox=document.getElementById('result');
+    if(!g||!team){ resultBox.innerHTML='<p class="error">يرجى ملء الحقول.</p>'; return; }
+    resultBox.innerHTML='<p>⏳ جارٍ الإرسال...</p>';
+    const url=`/api/ghost?name=${encodeURIComponent(g)}&team_code=${encodeURIComponent(team)}`;
+    try{ const res=await fetch(url); const text=await res.text(); const lower=text.toLowerCase();
+      if(lower.includes('done')||lower.includes('success')||lower.includes('sent')) resultBox.innerHTML='<p class="success">✅ تمت العملية بنجاح.<br/><pre>'+escapeHtml(text)+'</pre></p>';
+      else resultBox.innerHTML='<p class="error">❌ فشل الإرسال.<br/><pre>'+escapeHtml(text)+'</pre></p>';
+    }catch(err){console.error(err); resultBox.innerHTML='<p class="error">خطأ في الاتصال.</p>';}
+    function escapeHtml(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+  });
+})();
+</script></body></html>

@@ -1,0 +1,25 @@
+
+<!doctype html><html lang="ar"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>بحث اللاعب</title><link rel="stylesheet" href="styles.css"/></head><body>
+<header class="site-header"><div class="logo-wrap"><img src="assets/logo_text.svg" class="logo-text" alt=""></div><nav class="nav"><a href="index.html">الرئيسية</a><a href="search.html" class="active">بحث اللاعب</a><a href="sendghost.html">إرسال شبح</a></nav></header>
+<main class="container"><div class="card"><h2>بحث اللاعب</h2><label>الاسم (Nickname)</label><input id="nickname" placeholder="مثال: nosey robot"/><label>السيرفر (Region)</label><select id="region"><option value="ME">ME</option><option value="EU">EU</option><option value="NA">NA</option><option value="BR">BR</option></select><div class="row"><button id="searchBtn" class="btn">بحث</button></div><div id="message" class="message"></div></div>
+<div class="card" id="resultCard" style="display:none;"><h3>نتيجة البحث</h3><div id="resultArea"></div><div class="row"><a href="index.html" class="btn outline">رجوع</a><a id="toSendGhost" class="btn">إرسال شبح لهذا اللاعب</a></div></div></main><script src="script.js"></script>
+<script>
+document.getElementById('searchBtn').addEventListener('click', function(){
+  const nickname = document.getElementById('nickname').value.trim();
+  const region = document.getElementById('region').value;
+  const resultCard = document.getElementById('resultCard');
+  const resultArea = document.getElementById('resultArea');
+  const message = document.getElementById('message');
+  message.innerHTML = '';
+  if(!nickname){ message.innerHTML = '<p class="error">يرجى إدخال nickname</p>'; return; }
+  resultArea.innerHTML = '<p>⏳ جاري البحث...</p>';
+  resultCard.style.display = 'block';
+  fetch(`https://danger-search-nickname.vercel.app/name/${encodeURIComponent(region)}?nickname=${encodeURIComponent(nickname)}`)
+    .then(r=>r.json()).then(data=>{
+      if(!data.results||data.results.length===0){ resultArea.innerHTML = '<p class="error">لم يتم العثور على اللاعب.</p>'; return; }
+      const p=data.results[0]; const d=p.detailed_info||{};
+      resultArea.innerHTML = `<div class="player-card"><img src="${d.avatar_url||''}" width="140"/><h2>${d.nickname||p.nickname}</h2><p><b>Account ID:</b> ${p.accountId||'—'}</p><p><b>Level:</b> ${d.level ?? p.level ?? '—'}</p><p><b>Status:</b> ${p.status||'—'}</p><p><b>Region:</b> ${p.region||'—'}</p><p><b>Last Login:</b> ${d.lastLoginAt||p.lastLogin||'—'}</p><p><b>Created At:</b> ${d.createAt||'—'}</p><p><b>Signature:</b> ${d.signature||'—'}</p></div>`;
+      document.getElementById('toSendGhost').href = `sendghost.html?ghost=${encodeURIComponent(d.nickname||p.nickname)}`;
+    }).catch(err=>{console.error(err); resultArea.innerHTML = '<p class="error">حدث خطأ أثناء جلب البيانات.</p>';});
+});
+</script></body></html>
